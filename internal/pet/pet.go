@@ -25,16 +25,17 @@ const (
 )
 
 type Pet struct {
-	Name        string
-	Stage       Stage
-	Fullness    float32
-	Happiness   float32
-	Energy      float32
-	Hygiene     float32
-	IsAsleep    bool
-	AgeMinutes  int
-	GoodMinutes int
-	GamesWon    int
+	Name        string  `json:"name"`
+	Stage       Stage   `json:"stage"` // Egg, Baby, Child, Adult
+	Form        string  `json:"form"`  // form is set when becoming adult
+	Fullness    float32 `json:"fullness"`
+	Happiness   float32 `json:"happiness"`
+	Energy      float32 `json:"energy"`
+	Hygiene     float32 `json:"hygiene"`
+	IsAsleep    bool    `json:"asleep"`
+	AgeMinutes  int     `json:"ageMinutes"`
+	GoodMinutes int     `json:"goodMinutes"`
+	GamesWon    int     `json:"gamesWon"`
 	LastUpdated time.Time
 }
 
