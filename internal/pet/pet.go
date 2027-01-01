@@ -11,9 +11,13 @@ import (
 type Stage int
 
 const (
-	MAX              = 100
-	HUNGRY_THRESHOLD = 90
-	PLAY_THRESHOLD   = 10
+	MAX                  = 100
+	GOOD_MIN_THRESHOLD   = 30
+	HUNGRY_THRESHOLD     = 90
+	PLAY_THRESHOLD       = 10
+	BABY_THRESHOLD_MINS  = 5
+	CHILD_THRESHOLD_MINS = 120 // 2 hours
+	ADULT_THRESHOLD_MINS = 240 // 4 hours
 )
 
 // stages
@@ -40,19 +44,53 @@ type Pet struct {
 }
 
 func (p *Pet) step() {
+	// age and check if stage thresholds met
+	p.AgeMinutes += 1
+
+	// is an egg and can hatch
+	if p.Stage == Egg && p.AgeMinutes >= BABY_THRESHOLD_MINS {
+		p.Stage = Baby
+		return // stop early if hatched
+	}
+
+	// set stats based on sleepnig state
 	if p.IsAsleep {
 		p.Fullness += -2
 		p.Happiness += -1.5
 		p.Energy += 12
 		p.Hygiene += -1
 		p.clampStats()
+	} else {
+		p.Fullness += -4
+		p.Happiness += -3
+		p.Energy += -4
+		p.Hygiene += -2
+		p.clampStats()
 	}
 
-	p.Fullness += -4
-	p.Happiness += -3
-	p.Energy += -4
-	p.Hygiene += -2
-	p.clampStats()
+	// toggle sleep if low energy
+	if !p.IsAsleep && p.Energy == 0 {
+		p.ToggleSleep()
+	} else if p.IsAsleep && p.Energy == MAX {
+		p.ToggleSleep()
+	}
+
+	// count good minute if all stats are above 30
+	if p.Fullness >= GOOD_MIN_THRESHOLD &&
+		p.Energy >= GOOD_MIN_THRESHOLD &&
+		p.Hygiene >= GOOD_MIN_THRESHOLD &&
+		p.Happiness >= GOOD_MIN_THRESHOLD {
+		p.GoodMinutes += 1
+	}
+
+	// check if can evolve
+	if p.Stage == Baby && p.AgeMinutes >= CHILD_THRESHOLD_MINS {
+		p.Stage = Child
+	} else if p.Stage == Child && p.AgeMinutes >= ADULT_THRESHOLD_MINS {
+		// check what form pet should take after evolution
+		// TODO: figure out how to evolve
+		// care := p.GoodMinutes / (p.AgeMinutes - BABY_THRESHOLD_MINS) // ratio of good minutes to minutes since hatched
+	}
 }
 
 func (p *Pet) Advance(now time.Time) {
