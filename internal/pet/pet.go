@@ -5,7 +5,10 @@ package pet
 
 import (
 	"errors"
+	"time"
 )
+
+type Stage int
 
 const (
 	MAX              = 100
@@ -13,27 +16,40 @@ const (
 	PLAY_THRESHOLD   = 10
 )
 
+// stages
+const (
+	Egg Stage = iota
+	Baby
+	Child
+	Adult
+)
+
 type Pet struct {
-	isEgg     bool
-	isAsleep  bool
-	Fullness  float32
-	Happiness float32
-	Energy    float32
-	Hygiene   float32
+	Name        string
+	Stage       Stage
+	Fullness    float32
+	Happiness   float32
+	Energy      float32
+	Hygiene     float32
+	IsAsleep    bool
+	AgeMinutes  int
+	GoodMinutes int
+	GamesWon    int
+	LastUpdated time.Time
 }
 
 func (p *Pet) Feed() error {
 	// check if feeding is possible
-	if p.isEgg {
+	if p.Stage == Egg {
 		return errors.New("is an egg")
 	}
 
-	if p.isAsleep {
+	if p.IsAsleep {
 		return errors.New("is sleeping")
 	}
 
 	if p.Fullness > HUNGRY_THRESHOLD {
-		return errors.New("is hungry")
+		return errors.New("is full")
 	}
 
 	// update stats
@@ -47,11 +63,11 @@ func (p *Pet) Feed() error {
 
 func (p *Pet) Clean() error {
 	// check if cleaning is possible
-	if p.isEgg {
+	if p.Stage == Egg {
 		return errors.New("is an egg")
 	}
 
-	if p.isAsleep {
+	if p.IsAsleep {
 		return errors.New("is sleeping")
 	}
 
@@ -63,11 +79,11 @@ func (p *Pet) Clean() error {
 
 func (p *Pet) Played(won bool) error {
 	// check if playing is possible
-	if p.isEgg {
+	if p.Stage == Egg {
 		return errors.New("is an egg")
 	}
 
-	if p.isAsleep {
+	if p.IsAsleep {
 		return errors.New("is sleeping")
 	}
 
@@ -92,16 +108,16 @@ func (p *Pet) Played(won bool) error {
 
 func (p *Pet) ToggleSleep() error {
 	// check if toggling is possible
-	if p.isEgg {
+	if p.Stage == Egg {
 		return errors.New("is an egg")
 	}
 
-	if !p.isAsleep && p.Energy == MAX {
+	if !p.IsAsleep && p.Energy == MAX {
 		return errors.New("is awake with too much energy")
 	}
 
 	// toggle sleep
-	p.isAsleep = !p.isAsleep
+	p.IsAsleep = !p.IsAsleep
 	return nil
 }
 
