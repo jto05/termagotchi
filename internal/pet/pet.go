@@ -28,6 +28,7 @@ const (
 	Adult
 )
 
+// Pet is how pet stats and values are stored.
 type Pet struct {
 	Name        string    `json:"name"`
 	Stage       Stage     `json:"stage"` // Egg, Baby, Child, Adult
@@ -43,6 +44,8 @@ type Pet struct {
 	LastUpdated time.Time `json:"lastUpdated"`
 }
 
+// Step is called when one minute of time has elapsed. It ages the pet, evolves it when thresholds
+// are met, and updates its stats and sleeping state.
 func (p *Pet) step() {
 	// age and check if stage thresholds met
 	p.AgeMinutes += 1
@@ -93,6 +96,8 @@ func (p *Pet) step() {
 	}
 }
 
+// Advance takes the current time, compares it to the last updated time of the pet,
+// and then steps the pet for the amount of time in minutes it has elapsed
 func (p *Pet) Advance(now time.Time) {
 	now = now.Round(0) // ensures system sleep does not interfere with clock
 
@@ -103,6 +108,7 @@ func (p *Pet) Advance(now time.Time) {
 	}
 }
 
+// Feed checks if feeding is possible, then updates its fullness, hygiene and happiness.
 func (p *Pet) Feed() error {
 	// check if feeding is possible
 	if p.Stage == Egg {
@@ -126,6 +132,7 @@ func (p *Pet) Feed() error {
 	return nil
 }
 
+// Clean checks if cleaning is possible, then sets its hygiene to MAX.
 func (p *Pet) Clean() error {
 	// check if cleaning is possible
 	if p.Stage == Egg {
@@ -138,11 +145,15 @@ func (p *Pet) Clean() error {
 
 	// update stats
 	p.Hygiene = MAX
-	p.clampStats()
+	p.clampStats() // NOTE: prob unecessary
 	return nil
 }
 
+// Played takes a boolean, checks if playing is possible, then if the game is won,
+// updates its happiness, energy, and fullness.
 func (p *Pet) Played(won bool) error {
+	// TODO: haven't figured out if this is how i want minigames to be called?
+
 	// check if playing is possible
 	if p.Stage == Egg {
 		return errors.New("is an egg")
@@ -171,6 +182,8 @@ func (p *Pet) Played(won bool) error {
 	}
 }
 
+// ToggleSleep checks if sleeping is possible, then switches between
+// asleep or awake.
 func (p *Pet) ToggleSleep() error {
 	// check if toggling is possible
 	if p.Stage == Egg {
