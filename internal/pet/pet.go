@@ -25,18 +25,44 @@ const (
 )
 
 type Pet struct {
-	Name        string  `json:"name"`
-	Stage       Stage   `json:"stage"` // Egg, Baby, Child, Adult
-	Form        string  `json:"form"`  // form is set when becoming adult
-	Fullness    float32 `json:"fullness"`
-	Happiness   float32 `json:"happiness"`
-	Energy      float32 `json:"energy"`
-	Hygiene     float32 `json:"hygiene"`
-	IsAsleep    bool    `json:"asleep"`
-	AgeMinutes  int     `json:"ageMinutes"`
-	GoodMinutes int     `json:"goodMinutes"`
-	GamesWon    int     `json:"gamesWon"`
-	LastUpdated time.Time
+	Name        string    `json:"name"`
+	Stage       Stage     `json:"stage"` // Egg, Baby, Child, Adult
+	Form        string    `json:"form"`  // form is set when becoming adult
+	Fullness    float32   `json:"fullness"`
+	Happiness   float32   `json:"happiness"`
+	Energy      float32   `json:"energy"`
+	Hygiene     float32   `json:"hygiene"`
+	IsAsleep    bool      `json:"asleep"`
+	AgeMinutes  int       `json:"ageMinutes"`
+	GoodMinutes int       `json:"goodMinutes"` // becomes care score after adult; care = GoodMinutes/(AgeMinutes - 5)
+	GamesWon    int       `json:"gamesWon"`
+	LastUpdated time.Time `json:"lastUpdated"`
+}
+
+func (p *Pet) step() {
+	if p.IsAsleep {
+		p.Fullness += -2
+		p.Happiness += -1.5
+		p.Energy += 12
+		p.Hygiene += -1
+		p.clampStats()
+	}
+
+	p.Fullness += -4
+	p.Happiness += -3
+	p.Energy += -4
+	p.Hygiene += -2
+	p.clampStats()
+}
+
+func (p *Pet) Advance(now time.Time) {
+	now = now.Round(0) // ensures system sleep does not interfere with clock
+
+	// step for every minute of time passed since last updated
+	for now.Sub(p.LastUpdated) >= time.Minute {
+		p.step()
+		p.LastUpdated = p.LastUpdated.Add(time.Minute)
+	}
 }
 
 func (p *Pet) Feed() error {
