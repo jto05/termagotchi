@@ -44,6 +44,22 @@ type Pet struct {
 	LastUpdated time.Time `json:"lastUpdated"`
 }
 
+func New(name string) Pet {
+	return Pet{
+		Name:        name,
+		Stage:       Egg,
+		Form:        "unknown", // NOTE: idk what to default for nwo
+		Fullness:    80,
+		Happiness:   100,
+		Energy:      100,
+		Hygiene:     100,
+		IsAsleep:    false,
+		AgeMinutes:  0,
+		GoodMinutes: 0,
+		LastUpdated: time.Now(),
+	}
+}
+
 // Step is called when one minute of time has elapsed. It ages the pet, evolves it when thresholds
 // are met, and updates its stats and sleeping state.
 func (p *Pet) step() {
