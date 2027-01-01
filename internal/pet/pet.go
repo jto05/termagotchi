@@ -7,7 +7,11 @@ import (
 	"errors"
 )
 
-const MAX = 100
+const (
+	MAX              = 100
+	HUNGRY_THRESHOLD = 90
+	PLAY_THRESHOLD   = 10
+)
 
 type Pet struct {
 	isEgg     bool
@@ -19,21 +23,97 @@ type Pet struct {
 }
 
 func (p *Pet) Feed() error {
+	// check if feeding is possible
 	if p.isEgg {
 		return errors.New("is an egg")
 	}
 
+	if p.isAsleep {
+		return errors.New("is sleeping")
+	}
+
+	if p.Fullness > HUNGRY_THRESHOLD {
+		return errors.New("is hungry")
+	}
+
+	// update stats
+	p.Fullness += 30
+	p.Happiness += 10
+	p.Hygiene += -5
+
+	p.clampStats()
 	return nil
 }
 
 func (p *Pet) Clean() error {
+	// check if cleaning is possible
+	if p.isEgg {
+		return errors.New("is an egg")
+	}
+
+	if p.isAsleep {
+		return errors.New("is sleeping")
+	}
+
+	// update stats
+	p.Hygiene = MAX
+	p.clampStats()
 	return nil
 }
 
 func (p *Pet) Played(won bool) error {
-	return nil
+	// check if playing is possible
+	if p.isEgg {
+		return errors.New("is an egg")
+	}
+
+	if p.isAsleep {
+		return errors.New("is sleeping")
+	}
+
+	if p.Energy <= PLAY_THRESHOLD {
+		return errors.New("is too tired")
+	}
+
+	if won {
+		p.Happiness += 25
+		p.Energy += -5
+		p.Fullness += -5
+		p.clampStats()
+		return nil
+	} else { // lost
+		p.Happiness += 10
+		p.Energy += -5
+		p.Fullness += -5
+		p.clampStats()
+		return nil
+	}
 }
 
 func (p *Pet) ToggleSleep() error {
+	// check if toggling is possible
+	if p.isEgg {
+		return errors.New("is an egg")
+	}
+
+	if !p.isAsleep && p.Energy == MAX {
+		return errors.New("is awake with too much energy")
+	}
+
+	// toggle sleep
+	p.isAsleep = !p.isAsleep
 	return nil
+}
+
+// clampStats ensures all pet stats stay between 0 and MAX
+func (p *Pet) clampStats() {
+	// clamp ensures a float32 is between its lower and upper bounds
+	clamp := func(val, lower, upper float32) float32 {
+		return max(lower, min(val, upper))
+	}
+
+	p.Fullness = clamp(p.Fullness, 0, MAX)
+	p.Happiness = clamp(p.Happiness, 0, MAX)
+	p.Energy = clamp(p.Energy, 0, MAX)
+	p.Hygiene = clamp(p.Hygiene, 0, MAX)
 }
